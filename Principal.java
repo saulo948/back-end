@@ -1,96 +1,132 @@
-	import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.Scanner;
+
 public class Principal {
 
-	    public static void main(String[] args) {
-	Scanner teclado= new Scanner (System.in);
-	int senCorreta = 123;
-	int tentativas = 3;
+    public static void main(String[] args) {
+        Scanner teclado = new Scanner(System.in);
+        ArrayList<Cliente> listcliente = new ArrayList<>();
 
-	System.out.println("insira seu usuario para continuar");
-	      Scanner scanner = new Scanner(System.in);
-	      String nome = teclado.nextLine();
-	boolean acessouLib = false;
-	while 
-	(tentativas >0) {
-	System.out.println("insira sua senha");
-	     int senha=teclado.nextInt();
+        String userCorreto = "admin";
+        int senCorreta = 123;
+        int tentativas = 3;
+        boolean acessouLib = false;
 
-	if   (senha == senCorreta) {
-	acessouLib = true;
-	break;
-	}
+        // 1. TELA DE LOGIN
+        while (tentativas > 0) {
+            System.out.println("Insira seu usuario para continuar:");
+            String nomeUsuario = teclado.nextLine();
 
-	 else {
-	  tentativas -- ;
-	 }
+            System.out.println("Insira sua senha:");
+            int senha = Integer.parseInt(teclado.nextLine());
 
-	if (tentativas >0){
-	System.out.println("senha incorreta, vc tem " + tentativas +" tentativas");
+            if (nomeUsuario.equals(userCorreto) && senha == senCorreta) {
+                acessouLib = true;
+                break;
+            } else {
+                tentativas--;
+                if (tentativas > 0) {
+                    System.out.println("Usuario ou senha incorretos, vc tem " + tentativas + " tentativas.");
+                }
+            }
+        }
 
-	 }
-	}
-	     
-	if (acessouLib) {
-	System.out.println("acesso 1 ");
-	teclado.nextLine();
+        // 2. area de menu
+        if (acessouLib) {
+            System.out.println("\nAcesso liberado! Bem-vindo ao Deposito.");
+            int opcao = 0;
 
-	String[] alunos = new String[3];
-	String[] presencas = new String[3];
-	double[] notas = new double[3];
+            do {
+                System.out.println("\n====================================");
+                System.out.println("           MENU PRINCIPAL           ");
+                System.out.println("====================================");
+                System.out.println("1 - Incluir cliente");
+                System.out.println("2 - Consultar cliente");
+                System.out.println("3 - Relatorio de clientes");
+                System.out.println("4 - Sair");
+                System.out.print("Escolha uma opcao: ");
 
-	for (int i = 0; i < 3; i++) {
-	System.out.println("insira o nome do aluno");
-	alunos[i] = teclado.nextLine();
+                try {
+                    opcao = Integer.parseInt(teclado.nextLine());
+                } catch (Exception e) {
+                    opcao = -1;
+                }
 
-	do {
-	System.out.println("insira a presenca (S ou N)");
-	presencas[i] = teclado.nextLine().toUpperCase();
-	} while (!presencas[i].equals("S") && !presencas[i].equals("N"));
+                switch (opcao) {
+                    case 1:
+                        System.out.println("\n--- CADASTRO DE CLIENTE ---");
+                        System.out.print("Nome: ");
+                        String nome = teclado.nextLine();
 
-	notas[i] = lerNota(teclado);
-	}
+                        System.out.print("CPF: ");
+                        String cpf = teclado.nextLine();
 
-	System.out.println("Aluno\tNota\tPresença\tSituação");
-	for (int i = 0; i < 3; i++) {
-	String textoPresenca = presencas[i].equals("S") ? "Presente" : "Ausente";
-	String situacao;
-	if (notas[i] >= 7.0 && presencas[i].equals("S")) {
-	situacao = "APROVADO";
-	} else {
-	situacao = "ATENÇÃO";
-	}
-	System.out.println(alunos[i] + "\t" + notas[i] + "\t" + textoPresenca + "\t" + situacao);
-	}
+                        System.out.print("Idade: ");
+                        int idade = Integer.parseInt(teclado.nextLine());
 
-	System.out.println("====================================");
-	System.out.println(" ENCERRAMENTO DO SISTEMA");
-	System.out.println("====================================");
-	System.out.println(" registros foram feitos");
-	System.out.println("faz o pix pra fortalecer ");
-	System.out.println("volte sempre");
-	}
+                        Cliente novoCliente = new Cliente(nome, cpf, idade);
+                        listcliente.add(novoCliente);
+                        System.out.println("Cliente cadastrado com sucesso!");
+                        break;
 
-	else {
-	  System.out.println("acesso negado, fim");
-	  System.exit(0);
-	}
-	 }
+                    case 2:
+                        System.out.println("\n--- CONSULTAR CLIENTE ---");
+                        System.out.print("Digite o CPF ou Nome para buscar: ");
+                        String busca = teclado.nextLine();
+                        boolean encontrou = false;
 
-	public static double lerNota(Scanner teclado) {
-	double nota = -1;
-	do {
-	System.out.println("insira a nota");
-	try {
-	nota = Double.parseDouble(teclado.nextLine().replace(",", "."));
-	} catch (Exception e) {
-	nota = -1;
-	}
-	} while (nota < 0 || nota > 10);
-	return nota;
-	}
-	   }
-	
-	
+                        for (Cliente c : listcliente) {
+                            if (c.getCpf().equalsIgnoreCase(busca) || c.getNome().equalsIgnoreCase(busca)) {
+                                System.out.println("Cliente encontrado -> Nome: " + c.getNome() + " | CPF: " + c.getCpf() + " | Idade: " + c.getIdade());
+                                encontrou = true;
+                                break;
+                            }
+                        }
+
+                        if (!encontrou) {
+                            System.out.println("Cliente nao encontrado no sistema.");
+                        }
+                        break;
+
+                    case 3:
+                        System.out.println("\n====================================");
+                        System.out.println("       RELATORIO DE CLIENTES        ");
+                        System.out.println("====================================");
+                        if (listcliente.isEmpty()) {
+                            System.out.println("Nenhum cliente cadastrado ainda.");
+                        } else {
+                            for (Cliente c : listcliente) {
+                                System.out.println("Nome: " + c.getNome() + "\t| CPF: " + c.getCpf() + "\t| Idade: " + c.getIdade());
+                            }
+                            System.out.println("Total de registros: " + listcliente.size());
+                        }
+                        break;
+
+                    case 4:
+                        System.out.println("\n====================================");
+                        System.out.println("      ENCERRAMENTO DO SISTEMA       ");
+                        System.out.println("====================================");
+                        System.out.println("Volte sempre!");
+                        break;
+
+                    default:
+                        System.out.println("Opcao invalida! Digite um numero de 1 a 4.");
+                        break;
+                }
+
+            } while (opcao != 4);
+
+        } else {
+            System.out.println("Acesso negado, fim.");
+            System.exit(0);
+        }
+
+        teclado.close();
+    }
+}
+
+
+
 	
 	
 	
